@@ -1,0 +1,17 @@
+# media and fonts never go in git
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.m4a
+*.otf
+*.ttf
+# secrets
+.env
+*service*account*.json
+*-sa.json
+*credentials*.json
+# generated
+episode/
+output/
+__pycache__/

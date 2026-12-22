@@ -1,0 +1,12 @@
+{
+  "note": "Supply these files (wav, 48 kHz, mono/stereo, trimmed, no reverb tails > 0.4 s). Missing file => skip silently and report.",
+  "files": {
+    "paper_tick":     { "file": "paper_tick.wav",     "length": "0.05-0.15 s", "feel": "dry card tap on paper",        "rel_db": -14 },
+    "soft_thud":      { "file": "soft_thud.wav",      "length": "0.15-0.30 s", "feel": "low book-on-desk thump",       "rel_db": -10 },
+    "marker_swipe":   { "file": "marker_swipe.wav",   "length": "0.25-0.50 s", "feel": "felt marker drag",             "rel_db": -14 },
+    "pencil_scratch": { "file": "pencil_scratch.wav", "length": "0.40-0.90 s", "feel": "graphite on paper",            "rel_db": -16 },
+    "slab_swipe":     { "file": "slab_swipe.wav",     "length": "0.25-0.30 s", "feel": "paper sheet dragged, no synth", "rel_db": -10 },
+    "stamp_hit":      { "file": "stamp_hit.wav",      "length": "0.15-0.30 s", "feel": "rubber stamp press",            "rel_db": -10 }
+  },
+  "budget": { "perSecond": 0.5, "never": ["riser", "whoosh-on-cut", "synth", "laser", "glitch"] }
+}

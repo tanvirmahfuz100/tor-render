@@ -1,0 +1,36 @@
+{
+  "episode": "TOR-EP001-slug",
+  "canvas": { "w": 1080, "h": 1920, "fps": 30 },
+  "inputs": {
+    "clips": ["clip1.mp4"],
+    "voice": "voice_enhanced.wav",
+    "script": "script.txt"
+  },
+  "cutmap": [ [0.0, 12.4, 0.0] ],
+  "total": 58.2,
+  "timeline": [
+    { "id": 1, "type": "face", "t0": 0.0, "t1": 4.2, "clip": "clip1.mp4", "clip_in": 0.0,
+      "framing": "100%", "transition_in": null, "line": "Hook sentence." },
+
+    { "id": 2, "type": "graphic", "t0": 4.2, "t1": 11.0, "transition_in": "T2",
+      "kicker": "TOKENS",
+      "line": "English words are broken into pieces.",
+      "hero": "the word 'unbelievable' splits into un | believ | able",
+      "eye_path": "K -> H(word, centre) -> S(3 token plates, left to right)",
+      "enter": [
+        { "el": "word",   "t": 4.5, "on_word": "words" },
+        { "el": "token1", "t": 6.1, "on_word": "pieces" }
+      ],
+      "exit": "word dims to 0.4 when tokens enter",
+      "sfx": [ { "t": 4.45, "id": "soft_thud" }, { "t": 6.05, "id": "paper_tick" } ],
+      "scene_file": "2.html" },
+
+    { "id": 3, "type": "face", "t0": 11.0, "t1": 14.0, "framing": "112%", "transition_in": "T1",
+      "line": "Here's the thing." },
+
+    { "id": 99, "type": "endcard", "t0": 55.7, "t1": 58.2, "transition_in": "T2",
+      "sfx": [ { "t": 55.7, "id": "stamp_hit" } ] }
+  ],
+  "subtitles": "subs.json",
+  "checks": { "maxGraphicRun": 25, "maxFaceRun": 8, "firstGraphicBetween": [2.5, 6.0] }
+}

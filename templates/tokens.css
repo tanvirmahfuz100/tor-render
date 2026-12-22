@@ -1,0 +1,8 @@
+/* TOR design tokens — mirror of tokens.json. Do not invent values. */
+:root{
+  --cream:#F5F3EE; --paper:#FFFDF7; --charcoal:#1A1A1A; --dark:#0E0E0E;
+  --yellow:#FFD400; --logo-yellow:#F5C32C; --red:#E3120B;
+  --grey-text:#5A5A5A; --grey-ghost:#8A8A8A;
+  --display:'Denton Test',Georgia,serif; --subtitle:'Arial Black',Arial,sans-serif; --editorial:Georgia,'Times New Roman',serif;
+  --shadow-card:8px 8px 0 #1A1A1A; --shadow-plate:6px 6px 0 #1A1A1A; --shadow-small:4px 4px 0 #1A1A1A;
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>TOR component library</title>
+<style>
+@font-face{font-family:'Denton Test';font-weight:700;src:url('../assets/fonts/denton-test/DentonTest-Bold-700.otf')}
+@font-face{font-family:'Denton Test';font-weight:900;src:url('../assets/fonts/denton-test/DentonTest-Black-900.otf')}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#121212;font-family:'Arial Black',Arial,sans-serif;color:#eee;padding:16px}
+h1{font-size:16px;margin-bottom:8px} label{font:14px Arial;margin-right:16px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.wrap{width:432px;height:768px;position:relative;overflow:hidden;flex:none}
+.stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.4);transform-origin:0 0;overflow:hidden;background:#F5F3EE}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(26,26,26,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(26,26,26,.07) 1px,transparent 1px);background-size:80px 80px}
+.dark{background:#0E0E0E}.dark .grid{background-image:linear-gradient(rgba(245,243,238,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(245,243,238,.055) 1px,transparent 1px)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 46%,rgba(0,0,0,0) 34%,rgba(0,0,0,.72) 100%)}
+/* ---- COMPONENTS ---- */
+.logo{position:absolute;left:820px;top:240px;width:110px;height:110px;object-fit:contain}
+.kicker{position:absolute;left:90px;top:240px;background:#FFD400;color:#1A1A1A;padding:8px 18px;font-size:34px;letter-spacing:-1px;text-transform:uppercase;box-shadow:4px 4px 0 #1A1A1A;line-height:1}
+.card{position:absolute;background:#FFFDF7;border:4px solid #1A1A1A;box-shadow:8px 8px 0 #1A1A1A;display:flex;align-items:center;justify-content:center;font-size:120px;color:#1A1A1A}
+.plate-y{position:absolute;background:#FFD400;color:#1A1A1A;box-shadow:10px 10px 0 #1A1A1A;padding:6px 20px;line-height:1.05;letter-spacing:-4px}
+.plate-r{position:absolute;background:#E3120B;color:#FFFDF7;box-shadow:6px 6px 0 #1A1A1A;padding:6px 22px;line-height:1.1;letter-spacing:-1px}
+.label{position:absolute;font-size:30px;letter-spacing:-1px;text-transform:uppercase;color:#1A1A1A;text-align:center;line-height:1}
+.gloss{position:absolute;font-family:Georgia,serif;font-style:italic;font-size:44px;color:#5A5A5A;text-align:center}
+.hl{position:absolute;background:#FFD400;height:60px}
+.subtitle{position:absolute;left:0;bottom:520px;width:1080px;text-align:center}
+.subtitle span{background:#1A1A1A;color:#fff;font-size:48px;line-height:1.25;padding:12px 24px;display:inline-block;letter-spacing:-1px;white-space:nowrap}
+.subtitle b{color:#FFD400;font-weight:900}
+.endcard{background:#FFD400}
+/* safe zones overlay */
+.zones{position:absolute;inset:0;pointer-events:none;display:none}
+body.z .zones{display:block}
+.zones i{position:absolute;background:rgba(227,18,11,.28);outline:2px solid #E3120B}
+.zones u{position:absolute;outline:3px dashed #0a7;text-decoration:none}
+.kicker,.card,.plate-y,.plate-r,.label{font-family:'Denton Test',Georgia,serif!important;font-weight:900!important;letter-spacing:-0.01em!important}
+.kicker{font-weight:700!important;letter-spacing:0!important}
+.subtitle span{font-family:'Arial Black',Arial,sans-serif}
+</style></head><body>
+<h1>THEORY OF READABILITY — component library (spec in VIDEO-GENERATION-GUIDE.md)</h1>
+<label><input type="checkbox" onchange="document.body.classList.toggle('z',this.checked)"> show safe zones (red = keep clear, green dashed = safe rect, blue = caption band)</label>
+<div class="row">
+
+<!-- A: cream hero scene -->
+<div class="wrap"><div class="stage"><div class="grid"></div>
+ <img class="logo" src="../assets/brand/tor.png"><div class="kicker">Tokens</div>
+ <div class="card" style="left:300px;top:470px;width:480px;height:360px;">26</div>
+ <div class="plate-y" style="left:340px;top:870px;font-size:56px;">LETTERS</div>
+ <div class="gloss" style="left:90px;top:1010px;width:840px;">the english alphabet</div>
+ <div class="subtitle"><span>That is the whole <b>alphabet.</b></span></div>
+ <div class="zones"><i style="left:0;top:0;width:1080px;height:230px"></i><i style="left:0;top:1400px;width:1080px;height:520px"></i><i style="left:930px;top:900px;width:150px;height:750px"></i><i style="left:0;top:230px;width:90px;height:1170px"></i><u style="left:90px;top:230px;width:840px;height:1170px"></u><u style="left:90px;top:1256px;width:840px;height:144px;outline-color:#26f"></u></div>
+</div></div>
+
+<!-- B: strike + circle -->
+<div class="wrap"><div class="stage"><div class="grid"></div>
+ <img class="logo" src="../assets/brand/tor.png"><div class="kicker">Chinese</div>
+ <div class="label" style="left:90px;top:520px;width:840px;font-size:200px;letter-spacing:-8px;color:#8A8A8A">ABC</div>
+ <svg style="position:absolute;left:0;top:0" width="1080" height="1920"><path d="M 170 760 C 400 700, 650 720, 900 600" stroke="#E3120B" stroke-width="14" fill="none" stroke-linecap="round"/></svg>
+ <div class="plate-y" style="left:300px;top:900px;font-size:44px;box-shadow:6px 6px 0 #1A1A1A">NO ALPHABET</div>
+ <div class="subtitle"><span>Chinese has no alphabet</span></div>
+</div></div>
+
+<!-- C: dark scene -->
+<div class="wrap"><div class="stage dark"><div class="grid"></div><div class="vig"></div>
+ <img class="logo" src="../assets/brand/tor.png"><div class="kicker">Unknown</div>
+ <div class="label" style="left:90px;top:640px;width:840px;font-size:150px;letter-spacing:-6px;color:#F5F3EE;text-shadow:4px 4px 0 #000">NO MAP</div>
+ <div class="gloss" style="left:90px;top:860px;width:840px;color:#F5F3EE;">only the slope under your feet</div>
+ <div class="subtitle"><span>You only feel the slope</span></div>
+</div></div>
+
+<!-- D: split card -->
+<div class="wrap"><div class="stage" style="background:#1A1A1A">
+ <div style="position:absolute;left:0;top:0;width:1080px;height:960px;background:#FFD400"></div>
+ <div class="label" style="left:90px;top:400px;width:840px;font-size:44px">ENGLISH</div>
+ <div class="label" style="left:90px;top:480px;width:840px;font-size:110px;letter-spacing:-4px">SUB-WORDS</div>
+ <div class="label" style="left:90px;top:1160px;width:840px;font-size:44px;color:#FFD400">CHINESE</div>
+ <div class="label" style="left:90px;top:1240px;width:840px;font-size:110px;letter-spacing:-4px;color:#fff">CHARACTERS</div>
+ <img class="logo" src="../assets/brand/tor.png">
+</div></div>
+
+<!-- E: end card -->
+<div class="wrap"><div class="stage endcard">
+ <img src="../assets/brand/tor.png" style="position:absolute;left:375px;top:560px;width:330px;height:330px;object-fit:contain">
+ <div class="label" style="left:90px;top:940px;width:840px;font-size:54px;letter-spacing:-2px">THEORY OF READABILITY</div>
+ <div style="position:absolute;left:240px;top:1010px;width:600px;height:4px;background:#1A1A1A"></div>
+ <div class="gloss" style="left:90px;top:1050px;width:840px;font-style:normal;color:#1A1A1A;font-size:44px">Follow for more</div>
+</div></div>
+
+</div></body></html>
