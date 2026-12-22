@@ -306,7 +306,10 @@ def main():
 
     scenes = None
     if any(b['type'] == 'graphic' for b in timeline):
-        spec = importlib.util.spec_from_file_location('scenes', need('scenes.py'))
+        path = f'{ep}/scenes.py'
+        if not os.path.isfile(path):
+            path = f'{HERE}/templates/default_scenes.py'
+        spec = importlib.util.spec_from_file_location('scenes', path)
         scenes = importlib.util.module_from_spec(spec)
         sys.path.insert(0, ep)
         spec.loader.exec_module(scenes)

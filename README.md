@@ -39,3 +39,5 @@ to the episode folder. The guides ask for the real brand fonts before publishing
 A service account cannot own new files in a personal My Drive. Use a Shared Drive, or upload
 empty placeholders named `<slug>.mp4`, `edit-plan.json` (already there) and `subs.json` so the
 workflow only updates files you own. Rendered files are also kept as a GitHub artifact for 7 days.
+
+AI agents: read `GEMINI.md` before making episode files.
