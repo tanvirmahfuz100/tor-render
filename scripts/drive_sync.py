@@ -14,6 +14,13 @@ from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 ALL = {'supportsAllDrives': True}
 
 
+def parse_folder_id(value):
+    value = value.strip()
+    if not value:
+        raise argparse.ArgumentTypeError('folder ID must not be empty')
+    return value
+
+
 def service():
     raw = os.environ.get('GDRIVE_SA_JSON')
     if not raw:
@@ -94,13 +101,13 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('pull')
-    p.add_argument('--folder-id', required=True)
+    p.add_argument('--folder-id', required=True, type=parse_folder_id)
     p.add_argument('--out', required=True)
     p.add_argument('--root-folder-id', default=os.environ.get('GDRIVE_ROOT_FOLDER_ID'))
     p.add_argument('--skip', action='append', default=[])
     p.add_argument('--no-bgm', action='store_true')
     q = sub.add_parser('push')
-    q.add_argument('--folder-id', required=True)
+    q.add_argument('--folder-id', required=True, type=parse_folder_id)
     q.add_argument('--files', nargs='+', required=True)
     a = ap.parse_args()
     (pull if a.cmd == 'pull' else push)(service(), a)
