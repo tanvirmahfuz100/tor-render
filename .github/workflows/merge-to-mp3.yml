@@ -1,0 +1,54 @@
+name: Merge to MP3
+on:
+  workflow_dispatch:
+    inputs:
+      episode_folder_id:
+        description: Google Drive folder ID of the episode
+        required: true
+        type: string
+      episode_slug:
+        description: Output video slug to skip (e.g. TOR-EP001-slug)
+        required: false
+        default: "output"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FOLDER_ID: ${{ inputs.episode_folder_id }}
+      SLUG: ${{ inputs.episode_slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check slug
+        run: '[[ "$SLUG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad episode_slug"; exit 1; }'
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+      - name: Merge video clips to MP3
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: python scripts/episode.py merge --folder-id "$FOLDER_ID" --slug "$SLUG"
+      - name: Keep a copy on GitHub
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: merge-mp3
+          path: output/merge.mp3
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Push merge.mp3 to Drive
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files output/merge.mp3
