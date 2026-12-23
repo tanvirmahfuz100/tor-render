@@ -46,7 +46,7 @@ jobs:
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GDRIVE_ROOT_FOLDER_ID: ${{ vars.GDRIVE_ROOT_FOLDER_ID }}
         run: |
-          args=(--folder-id "$FOLDER_ID" --out episode --skip "$SLUG.mp4")
+          args=(--folder-id "$FOLDER_ID" --out episode --skip "$SLUG.mp4" --skip qa_sheet.jpg)
           [[ "${USE_BGM,,}" == "true" ]] || args+=(--no-bgm)
           python scripts/drive_sync.py pull "${args[@]}"
       - name: Render
@@ -67,4 +67,13 @@ jobs:
       - name: Push outputs to Drive
         env:
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files "output/$SLUG.mp4" output/edit-plan.json output/subs.json
+        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files "output/$SLUG.mp4" output/edit-plan.json output/subs.json output/qa_sheet.jpg
+      - name: Push QA sheet to Drive (on failure)
+        if: failure()
+        continue-on-error: true
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: |
+          if [ -f output/qa_sheet.jpg ]; then
+            python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files output/qa_sheet.jpg
+          fi

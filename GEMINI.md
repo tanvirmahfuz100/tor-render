@@ -31,21 +31,24 @@ First run `python tools/timings.py <voice> script.txt <repo_dir>`. Plan beats wi
 ## Design
 - Content inside x 90-930, y 330-1220. The renderer adds logo, subtitles, wipe and end card: do not draw them.
 - Cream grid, charcoal, yellow; red only for wrong or struck out. Hard shadows, no blur.
+- **Minimum text, visual-first:** Keep visual elements to roughly 2-3 core words where text is needed. Do not clutter scenes with extra subtitles, taglines, or redundant prose that compete with captions.
+- **Guide the viewer's eye:** Plan reveal order, motion, and hierarchy around where the viewer should look and when. Every visual element must directly support the single idea of that beat.
+- **State-of-the-art craft on brand:** Use crisp vector/SVG illustrations, intentional contrast (cream `#F5F3EE` vs. dark `#0E0E0E`, yellow `#FFD400`, red `#E3120B`), strong typography, and smooth motion inside the TOR brand style.
 - At most 7 words on screen, hero at most 2 words; do not repeat the subtitle.
 - Something changes at least every 2.5 s; hold still for the last 0.5 s. QA fails on 4.5 s static.
 - Concrete things are drawn (repo `tor_draw.py`: render_svg, draw_sprite, draw_referenced_cutout), not labelled boxes.
 - Uploaded Denton fonts lack / = + % and arrows: draw those as shapes.
 
 ## Check before handing over (cheap)
-`python tools/preview.py <episode_dir> <repo_dir>` validates the plan and writes `preview.jpg` (end state of each graphic beat). Look at it once, fix real problems, stop.
+`python tools/preview.py <episode_dir> <repo_dir>` validates the plan and writes `preview.jpg` (end state of each graphic beat). Visually inspect every graphic beat before finalizing—fix any clipping, overlap, low contrast, weak focal point, or safe-zone escapes, then stop.
 
 ## Pacing fixes
 Video length follows the voice, so longer beats cannot add time. To make it feel slower: add `payoff_starts`, lengthen dense graphic beats by shortening neighbours, spread reveals further apart. If speech itself is fast, suggest re-recording that line. After any change run the preview check again.
 
 ## Drive and GitHub
 The repo already pulls from Drive, renders, runs `scripts/qa_check.py`, then pushes, using the `GDRIVE_SA_JSON` secret. Do not add another upload step or a new secret name, and never put keys in files. Run: Actions > Render TOR reel > folder ID and slug.
-- `storageQuotaExceeded`: upload empty placeholders `<slug>.mp4` and `subs.json` from the user's own Drive, or use a Shared Drive.
-- QA failure: output is still kept as the `tor-output` GitHub artifact; ask for the FAIL lines.
+- `storageQuotaExceeded`: upload empty placeholders `<slug>.mp4`, `subs.json`, and `qa_sheet.jpg` from the user's own Drive, or use a Shared Drive.
+- QA failure: output is still kept as the `tor-output` GitHub artifact and `qa_sheet.jpg` is pushed to Drive when possible; ask for the FAIL lines.
 
 ## Drive workflow
 1. The user uploads raw clips, runs the Merge audio action, enhances merge.mp3 by hand and uploads it with "enhanced" in the name.
@@ -53,5 +56,5 @@ The repo already pulls from Drive, renders, runs `scripts/qa_check.py`, then pus
 3. Timestamps: ask the user to attach the enhanced audio in chat. Do not download audio through your Drive access (base64 floods the context). Run `python tools/transcribe.py <audio> script.txt` (English only). Fix misheard names against the script; first words after a pause can be up to 0.4 s early. If it fails, ask for timestamps or use the repo's "Ask Gemini for edits" action.
 4. `inputs.voice` is the exact enhanced file name. `inputs.clips` is every raw clip in natural order (clip2 before clip10), the same order the merge used.
 5. Upload `edit-plan.json`, `script.txt`, `scenes.py` into the episode folder as plain files, not Google Docs (the pipeline skips those).
-6. Also create small placeholders `<slug>.mp4` and `subs.json` if missing, so the service account can update them in a personal Drive.
+6. Also create small placeholders `<slug>.mp4`, `subs.json`, and `qa_sheet.jpg` if missing, so the service account can update them in a personal Drive.
 7. Re-uploading makes a duplicate name; the pipeline takes the newest. Tell the user which are old.
