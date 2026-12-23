@@ -1,0 +1,28 @@
+{
+  "episode": "TOR-COURSE001-slug",
+  "format": "course",
+  "resolution": [1920, 1080],
+  "audio_mode": "gentle",
+  "burn_subs": false,
+  "graphic_fps": 12,
+  "inputs": {
+    "voice": "voice_enhanced.wav",
+    "clips": [],
+    "bgm": "BGM.mp3",
+    "script": "script.txt"
+  },
+  "chapters": [
+    { "t": 0, "title": "Introduction" }
+  ],
+  "timeline": [
+    { "id": 1, "type": "intro", "t0": 0, "t1": 6, "title": "THEORY OF READABILITY" },
+    { "id": 2, "type": "face", "t0": 6, "t1": 26, "clip": "clip1.mp4", "clip_in": 0 },
+    { "id": 3, "type": "graphic", "t0": 26, "t1": 40, "transition_in": "fade",
+      "kicker": "READING", "hero": "Meaning is made" },
+    { "id": 4, "type": "split", "t0": 40, "t1": 54, "clip": "clip2.mp4" },
+    { "id": 5, "type": "pip", "t0": 54, "t1": 68, "clip": "clip2.mp4",
+      "pip_x": 1210, "pip_y": 540 },
+    { "id": 99, "type": "endcard", "t0": 68, "t1": 72.5,
+      "transition_in": "fade" }
+  ]
+}
