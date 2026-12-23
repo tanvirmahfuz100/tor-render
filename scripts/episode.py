@@ -116,7 +116,7 @@ def ask_gemini(audio, speech, notes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['merge', 'plan'])
-    ap.add_argument('--folder-id', required=True)
+    ap.add_argument('--folder-id', required=True, type=drive_sync.parse_folder_id)
     ap.add_argument('--slug', required=True)
     ap.add_argument('--notes', default='')
     a = ap.parse_args()
