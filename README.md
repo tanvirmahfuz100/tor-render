@@ -41,3 +41,10 @@ empty placeholders named `<slug>.mp4`, `edit-plan.json` (already there) and `sub
 workflow only updates files you own. Rendered files are also kept as a GitHub artifact for 7 days.
 
 AI agents: read `GEMINI.md` before making episode files.
+
+## Course Videos (16:9)
+
+Full-form YouTube course videos use the separate `Render TOR course` workflow
+and `tor_course_pipeline.py`; the reel workflow stays vertical and unchanged.
+See the [course video contract](docs/COURSE_CONTRACT.md) for the plan schema,
+audio modes, scene contract, captions, and chapters.

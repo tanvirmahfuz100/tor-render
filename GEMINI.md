@@ -58,3 +58,9 @@ The repo already pulls from Drive, renders, runs `scripts/qa_check.py`, then pus
 5. Upload `edit-plan.json`, `script.txt`, `scenes.py` into the episode folder as plain files, not Google Docs (the pipeline skips those).
 6. Also create small placeholders `<slug>.mp4`, `subs.json`, and `qa_sheet.jpg` if missing, so the service account can update them in a personal Drive.
 7. Re-uploading makes a duplicate name; the pipeline takes the newest. Tell the user which are old.
+
+## Course Videos (16:9)
+For full-form YouTube course videos, use `course-edit-plan.json` and the
+separate **Render TOR course** workflow. Follow
+[docs/COURSE_CONTRACT.md](docs/COURSE_CONTRACT.md) for its 1920x1080 scene,
+audio, subtitle, and chapter contract; do not change the vertical reel workflow.

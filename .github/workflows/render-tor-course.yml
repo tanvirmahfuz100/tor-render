@@ -1,0 +1,87 @@
+name: Render TOR course
+on:
+  workflow_dispatch:
+    inputs:
+      episode_folder_id:
+        description: Google Drive folder ID of the episode
+        required: true
+        type: string
+      episode_slug:
+        description: Output name, e.g. TOR-COURSE001-slug
+        required: true
+        type: string
+      audio_mode:
+        description: Override plan audio mode (off/gentle/reel)
+        required: false
+        default: ""
+        type: string
+      burn_subs:
+        description: Burn subtitles into the video (true/false)
+        required: false
+        default: ""
+        type: string
+      use_bgm:
+        description: Mix BGM.mp3 (true/false)
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      FOLDER_ID: ${{ inputs.episode_folder_id }}
+      SLUG: ${{ inputs.episode_slug }}
+      AUDIO_MODE: ${{ inputs.audio_mode }}
+      BURN_SUBS: ${{ inputs.burn_subs }}
+      USE_BGM: ${{ inputs.use_bgm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check slug
+        run: '[[ "$SLUG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad episode_slug"; exit 1; }'
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu
+          pip install -r requirements.txt
+      - name: Pull inputs
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GDRIVE_ROOT_FOLDER_ID: ${{ vars.GDRIVE_ROOT_FOLDER_ID }}
+        run: |
+          args=(--folder-id "$FOLDER_ID" --out episode --skip "$SLUG.mp4" --skip "$SLUG.srt" --skip chapters.txt)
+          [[ "${USE_BGM,,}" == "true" ]] || args+=(--no-bgm)
+          python scripts/drive_sync.py pull "${args[@]}"
+      - name: Render course
+        run: |
+          args=(--episode episode --out output --slug "$SLUG" --use-bgm "$USE_BGM")
+          [[ -n "$AUDIO_MODE" ]] && args+=(--audio-mode "$AUDIO_MODE")
+          [[ -n "$BURN_SUBS" ]] && args+=(--burn-subs "$BURN_SUBS")
+          python tor_course_pipeline.py "${args[@]}"
+      - name: Keep a copy on GitHub
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tor-course-output
+          path: |
+            output/*.mp4
+            output/*.srt
+            output/chapters.txt
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Push outputs to Drive
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: |
+          files=("output/$SLUG.mp4" "output/$SLUG.srt")
+          [[ ! -f output/chapters.txt ]] || files+=(output/chapters.txt)
+          python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files "${files[@]}"
