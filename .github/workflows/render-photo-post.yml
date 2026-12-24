@@ -1,0 +1,45 @@
+name: Render TOR photo post
+on:
+  workflow_dispatch:
+    inputs:
+      folder_id:
+        description: Google Drive folder ID containing the photo post inputs
+        required: true
+        default: 1xyUVN24DLXAJbY4auDTxyxHqHcDAyX3H
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    env:
+      FOLDER_ID: ${{ inputs.folder_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install tools
+        run: python -m pip install pillow google-api-python-client google-auth
+      - name: Pull inputs
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: python scripts/drive_sync.py pull --folder-id "$FOLDER_ID" --out ./work --no-bgm
+      - name: Render photo post
+        run: python3 ./work/render_photo_post.py --spec ./work/photo_post_spec.json --assets ./work --out ./rendered
+      - name: Push renders to Drive
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files ./rendered/photo1_cover_2160.png ./rendered/photo2_breakdown_2160.png
+      - name: Keep a copy on GitHub
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tor-photo-post
+          path: ./rendered/*.png
+          retention-days: 7
+          if-no-files-found: ignore
