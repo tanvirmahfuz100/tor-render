@@ -78,10 +78,3 @@ jobs:
             output/chapters.txt
           retention-days: 7
           if-no-files-found: ignore
-      - name: Push outputs to Drive
-        env:
-          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-        run: |
-          files=("output/$SLUG.mp4" "output/$SLUG.srt")
-          [[ ! -f output/chapters.txt ]] || files+=(output/chapters.txt)
-          python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files "${files[@]}"
