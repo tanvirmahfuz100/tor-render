@@ -64,16 +64,3 @@ jobs:
             output/qa_sheet.jpg
           retention-days: 7
           if-no-files-found: ignore
-      - name: Push outputs to Drive
-        env:
-          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files "output/$SLUG.mp4" output/edit-plan.json output/subs.json output/qa_sheet.jpg
-      - name: Push QA sheet to Drive (on failure)
-        if: failure()
-        continue-on-error: true
-        env:
-          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-        run: |
-          if [ -f output/qa_sheet.jpg ]; then
-            python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files output/qa_sheet.jpg
-          fi

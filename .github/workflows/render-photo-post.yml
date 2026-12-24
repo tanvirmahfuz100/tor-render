@@ -31,10 +31,6 @@ jobs:
         run: python scripts/drive_sync.py pull --folder-id "$FOLDER_ID" --out ./work --no-bgm
       - name: Render photo post
         run: python3 ./work/render_photo_post.py --spec ./work/photo_post_spec.json --assets ./work --out ./rendered
-      - name: Push renders to Drive
-        env:
-          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files ./rendered/photo1_cover_2160.png ./rendered/photo2_breakdown_2160.png
       - name: Keep a copy on GitHub
         if: always()
         uses: actions/upload-artifact@v4
