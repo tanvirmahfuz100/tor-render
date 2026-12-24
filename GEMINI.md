@@ -60,7 +60,15 @@ The repo already pulls from Drive, renders, runs `scripts/qa_check.py`, then pus
 7. Re-uploading makes a duplicate name; the pipeline takes the newest. Tell the user which are old.
 
 ## Course Videos (16:9)
+
 For full-form YouTube course videos, use `course-edit-plan.json` and the
 separate **Render TOR course** workflow. Follow
 [docs/COURSE_CONTRACT.md](docs/COURSE_CONTRACT.md) for its 1920x1080 scene,
 audio, subtitle, and chapter contract; do not change the vertical reel workflow.
+
+## Video Posts (4:5)
+
+For 4:5 social video posts, use `video_post_spec.json` and the separate
+**Render TOR video post** workflow. Follow
+[docs/VIDEO_POST_CONTRACT.md](docs/VIDEO_POST_CONTRACT.md) for the spec, layout,
+subtitle, and optional comment-card contract.
