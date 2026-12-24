@@ -48,3 +48,9 @@ Full-form YouTube course videos use the separate `Render TOR course` workflow
 and `tor_course_pipeline.py`; the reel workflow stays vertical and unchanged.
 See the [course video contract](docs/COURSE_CONTRACT.md) for the plan schema,
 audio modes, scene contract, captions, and chapters.
+
+## Video Posts (4:5)
+
+4:5 social video posts use the separate `Render TOR video post` workflow and
+`render_video_post.py`. See the [video post contract](docs/VIDEO_POST_CONTRACT.md)
+for the spec, header layout, subtitles, and optional comment card.

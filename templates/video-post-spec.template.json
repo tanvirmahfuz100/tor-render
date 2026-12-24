@@ -1,0 +1,31 @@
+{
+  "slug": "TOR-POST001-example",
+  "resolution": [1080, 1350],
+  "fps": 30,
+  "header_height": 390,
+  "category": ["READABILITY", "MEDIA"],
+  "headline_lines": [
+    "A clear headline",
+    "with natural line breaks"
+  ],
+  "highlight_phrases": ["clear headline"],
+  "source_line": "Source: Example | Video: Example",
+  "input_video": "input.mp4",
+  "start_sec": null,
+  "end_sec": null,
+  "crop_mode": "cover",
+  "crop_x": 0.5,
+  "crop_y": 0.5,
+  "logo": "tor.png",
+  "burn_subs": false,
+  "subs_file": "subs.json",
+  "audio_mode": "source",
+  "volume": 1.0,
+  "_comment_card_example": {
+    "paragraphs": [
+      "The first paragraph goes here.",
+      "The second paragraph goes here."
+    ],
+    "source_line": "Source: Example"
+  }
+}
