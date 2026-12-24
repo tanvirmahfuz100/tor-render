@@ -48,7 +48,3 @@ jobs:
           path: output/merge.mp3
           retention-days: 7
           if-no-files-found: ignore
-      - name: Push merge.mp3 to Drive
-        env:
-          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-        run: python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files output/merge.mp3
