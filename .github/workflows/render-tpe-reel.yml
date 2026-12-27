@@ -1,0 +1,151 @@
+name: Render TPE ukulele Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder_id:
+        description: Google Drive folder ID containing TPE Reel inputs
+        required: true
+        type: string
+      mode:
+        description: Render the Reel or analyze ukulele notes
+        required: true
+        default: render
+        type: choice
+        options:
+          - render
+          - analyze
+      tuning:
+        description: Ukulele tuning used for note analysis
+        required: true
+        default: high-G
+        type: choice
+        options:
+          - high-G
+          - low-G
+
+permissions:
+  contents: read
+
+jobs:
+  tpe-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      FOLDER_ID: ${{ inputs.folder_id }}
+      MODE: ${{ inputs.mode }}
+      TUNING: ${{ inputs.tuning }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system tools and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core
+          mkdir -p ./fonts ./work ./out
+          if curl -fsSL --retry 3 \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf" \
+            -o /tmp/DMSans.ttf; then
+            cp /tmp/DMSans.ttf ./fonts/DMSans-Regular.ttf
+            cp /tmp/DMSans.ttf ./fonts/DMSans-Bold.ttf
+          else
+            echo "DM Sans unavailable; the renderer will use DejaVu Sans."
+          fi
+      - name: Install Python tools
+        run: python -m pip install pillow numpy google-api-python-client google-auth
+      - name: Install analysis tools
+        if: inputs.mode == 'analyze'
+        run: python -m pip install basic-pitch pretty_midi
+      - name: Download Drive inputs
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          from google.oauth2 import service_account
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaIoBaseDownload
+
+          folder_id = os.environ["FOLDER_ID"].strip()
+          if not folder_id:
+              raise SystemExit("folder_id must not be empty")
+          credentials = service_account.Credentials.from_service_account_info(
+              json.loads(os.environ["GDRIVE_SA_JSON"]),
+              scopes=["https://www.googleapis.com/auth/drive"],
+          )
+          drive = build("drive", "v3", credentials=credentials, cache_discovery=False)
+          work = Path("./work")
+          work.mkdir(parents=True, exist_ok=True)
+          token = None
+          while True:
+              response = drive.files().list(
+                  q=f"'{folder_id}' in parents and trashed = false",
+                  fields="nextPageToken,files(id,name,mimeType)",
+                  pageSize=1000,
+                  pageToken=token,
+                  includeItemsFromAllDrives=True,
+                  supportsAllDrives=True,
+              ).execute(num_retries=5)
+              for entry in response.get("files", []):
+                  name = entry["name"]
+                  if entry["mimeType"].startswith("application/vnd.google-apps"):
+                      continue
+                  if re.search(r"\.v1-prev\.", name):
+                      print(f"Skipping previous version: {name}")
+                      continue
+                  destination = work / Path(name).name
+                  request = drive.files().get_media(
+                      fileId=entry["id"], supportsAllDrives=True
+                  )
+                  with destination.open("wb") as output:
+                      downloader = MediaIoBaseDownload(output, request, chunksize=8 << 20)
+                      done = False
+                      while not done:
+                          _, done = downloader.next_chunk(num_retries=5)
+                  print(f"Downloaded {name}")
+              token = response.get("nextPageToken")
+              if not token:
+                  break
+          PY
+      - name: Render Reel
+        if: inputs.mode == 'render'
+        run: python render_tpe_reel.py --workdir ./work --output ./out/tpe_reel_final.mp4
+      - name: Analyze ukulele audio
+        if: inputs.mode == 'analyze'
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+        run: python analyze_uke.py --workdir ./work --tuning "$TUNING" --output ./out/tab_draft.json
+      - name: Upload result to Drive
+        if: success()
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: |
+          if [[ "$MODE" == "render" ]]; then
+            python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files ./out/tpe_reel_final.mp4
+          else
+            python scripts/drive_sync.py push --folder-id "$FOLDER_ID" --files ./out/tab_draft.json
+          fi
+      - name: Keep rendered Reel as artifact
+        if: always() && inputs.mode == 'render'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tpe-ukulele-reel
+          path: ./out/tpe_reel_final.mp4
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Keep tab draft as artifact
+        if: always() && inputs.mode == 'analyze'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tpe-ukulele-tab-draft
+          path: ./out/tab_draft.json
+          retention-days: 7
+          if-no-files-found: ignore
