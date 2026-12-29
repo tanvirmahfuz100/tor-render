@@ -4,7 +4,8 @@
 pull --folder-id ID --out DIR [--root-folder-id ID] [--skip NAME] [--no-bgm]
 push --folder-id ID --files A B C
 """
-import argparse, json, mimetypes, os, sys
+import argparse, json, mimetypes, os, re, sys
+from urllib.parse import parse_qs, urlsplit
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -18,6 +19,20 @@ def parse_folder_id(value):
     value = value.strip()
     if not value:
         raise argparse.ArgumentTypeError('folder ID must not be empty')
+    if '://' in value:
+        url = urlsplit(value)
+        if url.scheme not in ('http', 'https') or url.hostname != 'drive.google.com':
+            raise argparse.ArgumentTypeError('folder must be a Drive folder ID or URL')
+        match = re.fullmatch(r'/drive/(?:u/\d+/)?folders/([^/?]+)/?', url.path)
+        if match:
+            value = match.group(1)
+        elif url.path == '/open':
+            folder_ids = parse_qs(url.query).get('id', [])
+            if len(folder_ids) != 1:
+                raise argparse.ArgumentTypeError('folder must be a Drive folder ID or URL')
+            value = folder_ids[0]
+        else:
+            raise argparse.ArgumentTypeError('folder must be a Drive folder ID or URL')
     return value
 
 
