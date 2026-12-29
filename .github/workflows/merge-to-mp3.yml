@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       episode_folder_id:
-        description: Google Drive folder ID of the episode
+        description: Google Drive folder ID or folder URL of the episode
         required: true
         type: string
       episode_slug:
