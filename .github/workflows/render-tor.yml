@@ -50,6 +50,11 @@ jobs:
           [[ "${USE_BGM,,}" == "true" ]] || args+=(--no-bgm)
           python scripts/drive_sync.py pull "${args[@]}"
       - name: Render
+      - name: Run episode make_face.py if present
+        run: |
+          if [ -f episode/make_face.py ]; then
+            cd episode && python make_face.py && cd ..
+          fi
         run: python tor_pipeline.py --episode episode --out output --slug "$SLUG" --use-bgm "$USE_BGM"
       - name: QA gate
         run: python scripts/qa_check.py "output/$SLUG.mp4" --sheet output/qa_sheet.jpg
